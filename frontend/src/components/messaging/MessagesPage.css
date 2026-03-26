@@ -1,0 +1,96 @@
+.messages-page-container {
+  display: flex;
+  height: 100vh;
+  background: #fff;
+
+  .messages-main {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+}
+
+/* ───────────────── DESKTOP VIEW ─────────────────── */
+
+@media (min-width: 769px) {
+  .messages-page-container {
+    .messages-main {
+      gap: 0;
+
+      > div {
+        height: 100%;
+      }
+    }
+  }
+}
+
+/* ───────────────── MOBILE VIEW ─────────────────── */
+
+@media (max-width: 768px) {
+  .messages-page-container {
+    .messages-main {
+      width: 100%;
+
+      .mobile-chat-wrapper {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+
+        .back-btn {
+          position: absolute;
+          top: 16px;
+          left: 16px;
+          background: none;
+          border: none;
+          font-size: 16px;
+          cursor: pointer;
+          padding: 8px 12px;
+          color: #0a66c2;
+          font-weight: 600;
+          z-index: 10;
+
+          &:hover {
+            text-decoration: underline;
+          }
+        }
+      }
+    }
+  }
+}
+
+/* ───────────────── ANIMATIONS ─────────────────── */
+
+@keyframes slideInFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.conversation-list {
+  animation: slideInFromLeft 0.3s ease-out;
+}
+
+.chat-window {
+  animation: slideInFromRight 0.3s ease-out;
+  
+  &.empty-state {
+    animation: none;
+  }
+}

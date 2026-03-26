@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waste Zero - Backend Test Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .test-section {
+            margin-bottom: 30px;
+        }
+
+        .test-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        .test-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+            width: 100%;
+            font-weight: 500;
+        }
+
+        .test-button:hover {
+            background: #5568d3;
+        }
+
+        .test-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: 'Courier New', monospace;
+            display: none;
+        }
+
+        .result.loading {
+            display: block;
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .result.success {
+            display: block;
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-left: 4px solid #2e7d32;
+        }
+
+        .result.error {
+            display: block;
+            background: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #c62828;
+        }
+
+        .result.warning {
+            display: block;
+            background: #fff3e0;
+            color: #e65100;
+            border-left: 4px solid #e65100;
+        }
+
+        .input-group {
+            margin-bottom: 12px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .divider {
+            height: 1px;
+            background: #eee;
+            margin: 20px 0;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-indicator.online {
+            background: #4caf50;
+        }
+
+        .status-indicator.offline {
+            background: #f44336;
+        }
+
+        .status-indicator.checking {
+            background: #ff9800;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .info-text {
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #666;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Backend Test Tool</h1>
+        <p class="subtitle">Test your Waste Zero backend connection</p>
+
+        <!-- Health Check Section -->
+        <div class="test-section">
+            <div class="test-title">Backend Server Status</div>
+            <button class="test-button" onclick="testHealth()">Check Backend Health</button>
+            <div id="healthResult" class="result"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Registration Test Section -->
+        <div class="test-section">
+            <div class="test-title">Test Registration</div>
+            <div class="input-group">
+                <input type="email" id="testEmail" placeholder="Email (test@example.com)" value="test@example.com">
+                <input type="text" id="testPassword" placeholder="Password (Test@12345)" value="Test@12345">
+            </div>
+            <button class="test-button" onclick="testRegistration()">Test Registration</button>
+            <div id="regResult" class="result"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Login Test Section -->
+        <div class="test-section">
+            <div class="test-title">Test Login</div>
+            <div class="input-group">
+                <input type="email" id="loginEmail" placeholder="Email" value="test@example.com">
+                <input type="password" id="loginPassword" placeholder="Password" value="Test@12345">
+            </div>
+            <button class="test-button" onclick="testLogin()">Test Login</button>
+            <div id="loginResult" class="result"></div>
+        </div>
+
+        <div class="info-text">
+            <strong>ℹ️ Instructions:</strong>
+            <br>1. Make sure backend is running: <code>npm start</code> (in backend folder)
+            <br>2. Check MongoDB is connected (see backend terminal)
+            <br>3. Click "Check Backend Health" first
+            <br>4. Use the test forms to verify API endpoints
+            <br>5. Check browser console (F12) for detailed errors
+        </div>
+    </div>
+
+    <script>
+        const BACKEND_URL = "http://localhost:5000";
+        const API_URL = `${BACKEND_URL}/api`;
+
+        function showResult(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = `result ${type}`;
+        }
+
+        async function testHealth() {
+            const resultId = 'healthResult';
+            showResult(resultId, 'Checking backend health...', 'loading');
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/health`, {
+                    timeout: 5000
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    const dbStatus = data.database.connected ? '✅ Connected' : '❌ Disconnected';
+                    const message = `✅ Backend is online\n\nDatabase: ${dbStatus}\nHost: ${data.database.host || 'N/A'}\nUptime: ${Math.round(data.uptime)}s`;
+                    showResult(resultId, message, 'success');
+                } else {
+                    showResult(resultId, `⚠️ Backend responded with status ${response.status}`, 'warning');
+                }
+            } catch (error) {
+                showResult(resultId, `❌ Cannot connect to backend at ${BACKEND_URL}\n\nError: ${error.message}\n\nMake sure:\n• Backend is running (npm start)\n• Port 5000 is available\n• No firewall blocking`, 'error');
+            }
+        }
+
+        async function testRegistration() {
+            const resultId = 'regResult';
+            const email = document.getElementById('testEmail').value;
+            const password = document.getElementById('testPassword').value;
+
+            if (!email || !password) {
+                showResult(resultId, '❌ Please fill in all fields', 'error');
+                return;
+            }
+
+            showResult(resultId, 'Testing registration...', 'loading');
+
+            const userData = {
+                name: 'Test User',
+                email: email.toLowerCase().trim(),
+                username: `testuser${Date.now()}`,
+                password: password,
+                role: 'volunteer'
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(userData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResult(resultId, `✅ Registration successful!\n\nUser: ${data.user.email}\nRole: ${data.user.role}\nToken: ${data.token.substring(0, 30)}...`, 'success');
+                } else {
+                    showResult(resultId, `❌ Registration failed\n\nError: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showResult(resultId, `❌ Request failed\n\nError: ${error.message}\n\nCheck:\n• Backend is running\n• MongoDB is connected\n• Network is available`, 'error');
+            }
+        }
+
+        async function testLogin() {
+            const resultId = 'loginResult';
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                showResult(resultId, '❌ Please fill in all fields', 'error');
+                return;
+            }
+
+            showResult(resultId, 'Testing login...', 'loading');
+
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: email.toLowerCase().trim(),
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResult(resultId, `✅ Login successful!\n\nUser: ${data.user.email}\nRole: ${data.user.role}\nToken: ${data.token.substring(0, 30)}...`, 'success');
+                } else {
+                    showResult(resultId, `❌ Login failed\n\nError: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showResult(resultId, `❌ Request failed\n\nError: ${error.message}\n\nCheck:\n• Backend is running\n• Network is available\n• Email/password are correct`, 'error');
+            }
+        }
+
+        // Auto-test on page load
+        window.addEventListener('load', () => {
+            testHealth();
+        });
+    </script>
+</body>
+</html>
